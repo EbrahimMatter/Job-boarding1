@@ -1,31 +1,31 @@
 import AdminPageHeader from "@/components/common/AdminPageHeader";
 import EditJobForm from "@/components/job-management/EditJobForm";
-import JobNotFound from "@/components/jobs/JobNotFound";
-import { JobsData } from "@/data/JobsData";
-import { Job } from "@/types";
-
+import { getJobById } from "@/services/job/job.services";
+import NotFound from "@/components/jobs/JobNotFound";
 type Props = {
   params: Promise<{ jobId: string }>;
 };
 
 async function EditJobPage({ params }: Props) {
   const { jobId } = await params;
-  const job = JobsData.find((job: Job) => job.id === jobId);
-
-  if (!job) {
-    return <JobNotFound />;
+  const result = await getJobById(jobId);
+  if(!result.success){
+    return <NotFound />;
   }
-
+  const {data} = result;
+  if(!data){
+    return <NotFound />;
+  }
   return (
     <>
       <AdminPageHeader
         title="EDIT JOB"
-        subtitle={`ID: ${job.id} — ${job.title}`}
+        subtitle={`ID: ${data.id} — ${data.title}`}
         actionButtonLink="/dashboard/jobs"
         actionButtonVariant="outline"
         actionButtonText="← BACK"
       />
-      <EditJobForm job={job} />
+      <EditJobForm job={data} />
     </>
   );
 }
