@@ -1,5 +1,5 @@
-import { JobsData } from "@/data/JobsData";
 import JobNotFound from "@/components/jobs/JobNotFound";
+import { getJobById } from "@/services/job/job.services";
 import Link from "next/link";
 import JobDescription from "@/components/jobs/JobDescription";
 import JobApplyForm from "@/components/jobs/JobApplyForm";
@@ -10,12 +10,14 @@ type Props = {
 
 async function JobDetailsPage({ params }: Props) {
   const { id } = await params;
-  const job = JobsData.find((job) => job.id === id);
-
-  if (!job) {
+  const result = await getJobById(id);
+  if(!result.success){
+    return <div>Error Loading Job</div>;
+  }
+  const {data} = result;
+  if(!data){
     return <JobNotFound />;
   }
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
       <Link
@@ -26,7 +28,7 @@ async function JobDetailsPage({ params }: Props) {
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 mt-6">
-        <JobDescription job={job} />
+        <JobDescription job={data} />
         <JobApplyForm />
       </div>
     </div>

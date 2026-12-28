@@ -1,8 +1,15 @@
 import AdminPageHeader from "@/components/common/AdminPageHeader";
 import { ApplicationsData } from "@/data/ApplicationsData";
 import ApplicationsListingWrapper from "@/components/applications/ApplicationsListingWrapper";
+import { getJob } from "@/services/job/job.services";
+import JobNotFound from "@/components/jobs/JobNotFound";
 
-function ApplicationsManagementPage() {
+async function ApplicationsManagementPage() {
+  const result = await getJob();
+  if(!result.success){
+    return <JobNotFound />
+  }
+  const {data} = result
   return (
     <>
       <AdminPageHeader
@@ -12,7 +19,7 @@ function ApplicationsManagementPage() {
         actionButtonVariant="outline"
         actionButtonText="VIEW ALL USERS →"
       />
-      <ApplicationsListingWrapper />
+      <ApplicationsListingWrapper jobs={data}  />
     </>
   );
 }

@@ -1,8 +1,14 @@
 import AdminPageHeader from "@/components/common/AdminPageHeader";
 import { CandidateData } from "@/data/CandidateData";
 import UsersListingWrapper from "@/components/users/UsersListingWrapper";
+import { getJob } from "@/services/job/job.services";
 
-function UsersPage() {
+async function UsersPage() {
+  const result = await getJob()
+  if(result.success){
+    return <div>Error Loading jobs</div>
+  }
+  const {data: jobs} = result
   return (
     <>
       <AdminPageHeader
@@ -12,7 +18,7 @@ function UsersPage() {
         actionButtonVariant="accent"
         actionButtonText="+ CREATE USER"
       />
-      <UsersListingWrapper />
+      <UsersListingWrapper jobs={jobs} />
     </>
   );
 }
