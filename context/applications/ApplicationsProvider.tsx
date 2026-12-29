@@ -1,19 +1,23 @@
 import { useState } from "react";
 import JobsContext from "./ApplicationsContext";
-import { ApplicationsData } from "@/data/ApplicationsData";
 import { CandidateData } from "@/data/CandidateData";
 import { getCandidate } from "@/utils";
-import { Application, Job } from "@/types";
+import { Application, Job ,Candidate } from "@/types";
 
-const JobsProvider = ({jobs, children }: {jobs: Job[] , children: React.ReactNode }) => {
+type Props={
+  jobs: Job[] , applications : Application[],candidates : Candidate[],children: React.ReactNode 
+}
+
+const JobsProvider = ({jobs,applications =[],candidates, children }: Props ) => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [jobFilter, setJobFilter] = useState<string>("ALL");
   const [jobState, setJobs] = useState<Job[]>(jobs);
-  const [applications, setApplications] = useState<Application[]>(ApplicationsData);
+  const [applicationsState,setApplications] = useState<Application[]>(applications);
+  const [candidatesState] = useState<Candidate[]>(candidates);
 
-  const filteredApplications = applications.filter(app => {
-    const candidate = getCandidate(app.candidateId, CandidateData);
+  const filteredApplications = applicationsState.filter(app => {
+    const candidate = getCandidate(app.candidateId, candidatesState);
     const matchesSearch = !search || (candidate && (
       candidate.name.toLowerCase().includes(search.toLowerCase()) ||
       candidate.email.toLowerCase().includes(search.toLowerCase()) ||
@@ -37,8 +41,9 @@ const JobsProvider = ({jobs, children }: {jobs: Job[] , children: React.ReactNod
         filteredApplications,
         jobs : jobState,
         setJobs,
-        applications,
+        applications : applicationsState,
         setApplications,
+        candidates: candidatesState,
       }}
     >
       {children}
