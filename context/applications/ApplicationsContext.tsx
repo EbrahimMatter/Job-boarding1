@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { Application, Job } from "@/types";
+import { Application, Candidate, Job } from "@/types";
 
 type ApplicationsContextType = {
   search: string;
@@ -13,6 +13,7 @@ type ApplicationsContextType = {
   setJobs: (jobs: Job[]) => void;
   applications: Application[];
   setApplications: (applications: Application[]) => void;
+  candidates : Candidate[],
 };
 
 const ApplicationsContext = createContext<ApplicationsContextType>({
@@ -27,6 +28,7 @@ const ApplicationsContext = createContext<ApplicationsContextType>({
   setJobs: () => {},
   applications: [],
   setApplications: () => {},
+  candidates: [],
 });
 
 export const useApplications = () => {
