@@ -1,16 +1,26 @@
-import { ApplicationsData } from "@/data/ApplicationsData";
-import { JobsData } from "@/data/JobsData";
 import DashboardStats from "@/components/dashboard/DashboardStats";
 import RecentApplications from "@/components/dashboard/RecentApplications";
+import { getJob } from "@/services/job/job.services";
+import { getApplications } from "@/services/application/application.services";
 
-function DashboardPage() {
-  const interviews = ApplicationsData.filter(
+ async function DashboardPage() {
+  const result = await getJob();
+  const applicationResult = await getApplications()
+  if(!result.success){
+    return <div>Error Loading Jobs</div>;
+  }
+  if(!applicationResult.success){
+    return  <div>Error Loading application</div>;
+  }
+  const {data} = result;
+  const {data : applications} = applicationResult
+  const interviews = applications.filter(
     (c) => c.status === "INTERVIEW",
   ).length;
 
   const avgScore = (
-    ApplicationsData.reduce((s, c) => s + c.aiScore, 0) /
-    ApplicationsData.length
+    applications.reduce((s, c) => s + c.aiScore, 0) /
+    applications.length
   ).toFixed(1);
 
   return (
@@ -21,12 +31,12 @@ function DashboardPage() {
       </p>
 
       <DashboardStats
-        activeJobs={JobsData.length}
-        totalCandidates={ApplicationsData.length}
+        activeJobs={data.length}
+        totalCandidates={applications.length}
         avgScore={avgScore}
         interviews={interviews}
       />
-      <RecentApplications applications={ApplicationsData} />
+      <RecentApplications applications={applications} />
     </>
   );
 }

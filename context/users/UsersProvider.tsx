@@ -1,17 +1,18 @@
 import { useState } from "react";
 import JobsContext from "./UsersContext";
-import { ApplicationsData } from "@/data/ApplicationsData";
-import { CandidateData } from "@/data/CandidateData";
 import { Application, Job, Candidate } from "@/types";
-import { JobsData } from "@/data/JobsData";
+type Props ={
+  jobs:Job[], applications : Application[], candidates : Candidate[] ,children: React.ReactNode 
+}
 
-const UsersProvider = ({ children }: { children: React.ReactNode }) => {
+
+const UsersProvider = ({jobs,applications = [] , candidates,children }: Props ) => {
   const [search, setSearch] = useState("");
   const [expandedUser, setExpandedUser] = useState<string | null>(null);
-  const [candidates, setCandidates] = useState<Candidate[]>(CandidateData);
-  const [jobs, setJobs] = useState<Job[]>(JobsData);
-  const [applications, setApplications] =
-    useState<Application[]>(ApplicationsData);
+  const [candidatesState, setCandidates] = useState<Candidate[]>(candidates);
+  const [jobState, setJobs] = useState<Job[]>(jobs);
+  const [applicationsState, setApplications] =
+    useState<Application[]>(applications);
   const filteredCandidates = candidates.filter(
     (u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -19,10 +20,10 @@ const UsersProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   const avgScore =
-    applications.length > 0
+    applicationsState.length > 0
       ? Math.round(
-          (applications.reduce((s, a) => s + a.aiScore, 0) /
-            applications.length) *
+          (applicationsState.reduce((s, a) => s + a.aiScore, 0) /
+            applicationsState.length) *
             10,
         ) / 10
       : 0;
@@ -34,11 +35,11 @@ const UsersProvider = ({ children }: { children: React.ReactNode }) => {
         setSearch,
         expandedUser,
         setExpandedUser,
-        candidates,
+        candidates : candidatesState,
         setCandidates,
-        jobs,
+        jobs : jobState,
         setJobs,
-        applications,
+        applications : applicationsState,
         setApplications,
         filteredCandidates,
         avgScore,

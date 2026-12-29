@@ -3,10 +3,19 @@ import ApplicationsProvider from "@/context/applications/ApplicationsProvider";
 import ApplicationsFilter from "./ApplicationsFilter";
 import ApplicationsStatusSummary from "./ApplicationsStatusSummary";
 import ApplicationsTable from "./ApplicationsTable";
+import { Application, Job ,Candidate} from "@/types";
 
-function ApplicationsListingWrapper() {
+type Props ={
+  jobs: Job[]
+  applications : Application[]
+  candidates : Candidate[]
+}
+
+ function ApplicationsListingWrapper({jobs,applications ,candidates}:Props) {
+  
+
   return (
-    <ApplicationsProvider>
+    <ApplicationsProvider jobs={jobs} applications={applications} candidates ={candidates}>
       <ApplicationsFilter />
       <ApplicationsStatusSummary />
       <ApplicationsTable />
